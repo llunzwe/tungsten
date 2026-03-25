@@ -1,0 +1,30 @@
+# Jaeger configuration for SmartSure Insurance Platform distributed tracing
+
+service:
+  name: smartsure-tracing
+  version: "1.0.0"
+
+collector:
+  otlp:
+    enabled: true
+    grpc:
+      host-port: "0.0.0.0:4317"
+    http:
+      host-port: "0.0.0.0:4318"
+
+storage:
+  badger:
+    ephemeral: true
+    maintenance-interval: 5
+  memory:
+    max-traces: 100000
+
+query:
+  base-path: /
+  http-server:
+    host-port: "0.0.0.0:16686"
+
+ui:
+  config: /etc/jaeger/ui-config.json
+
+log-level: info

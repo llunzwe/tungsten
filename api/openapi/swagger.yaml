@@ -1,0 +1,1865 @@
+openapi: 3.0.3
+info:
+  title: SmartSure - Enterprise Smartphone Insurance API
+  description: |
+    Comprehensive API for smartphone insurance platform providing services for web applications,
+    mobile apps, management dashboards, and external system integrations.
+
+    ## Key Features
+    - Device registration and management with IMEI validation
+    - Insurance policy management (quotes, creation, renewal)
+    - Claims processing with document management
+    - Payment processing and subscription management
+    - Real-time notifications and WebSocket support
+    - Fraud detection and risk assessment
+    - Corporate and white-label solutions
+    - Advanced analytics and reporting
+  version: "1.0.0"
+  contact:
+    name: SmartSure API Support
+    email: api@smartsure.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://api.smartsure.com/v1
+    description: Production server
+  - url: https://staging-api.smartsure.com/v1
+    description: Staging server
+  - url: http://localhost:8080/api/v1
+    description: Local development server
+
+security:
+  - BearerAuth: []
+  - ApiKeyAuth: []
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  schemas:
+    # Common Schemas
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error code
+        message:
+          type: string
+          description: Human-readable error message
+        status:
+          type: integer
+          description: HTTP status code
+        timestamp:
+          type: string
+          format: date-time
+        request_id:
+          type: string
+          description: Unique request identifier
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          minimum: 1
+          default: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        total:
+          type: integer
+          description: Total number of items
+        total_pages:
+          type: integer
+          description: Total number of pages
+
+    # User Schemas
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        first_name:
+          type: string
+        last_name:
+          type: string
+        phone_number:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, suspended, pending]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    # Device Schemas
+    Device:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        imei:
+          type: string
+          description: International Mobile Equipment Identity
+        brand:
+          type: string
+        model:
+          type: string
+        serial_number:
+          type: string
+        condition:
+          type: string
+          enum: [excellent, good, fair, poor, broken]
+        status:
+          type: string
+          enum: [active, inactive, stolen, lost, damaged, retired]
+        owner_id:
+          type: string
+          format: uuid
+        purchase_price:
+          type: number
+          format: float
+        current_value:
+          type: number
+          format: float
+        risk_score:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 100
+        is_verified:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    # Policy Schemas
+    Policy:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        policy_number:
+          type: string
+        customer_id:
+          type: string
+          format: uuid
+        device_id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [individual, family, corporate]
+        coverage_type:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, expired, cancelled, pending]
+        premium_amount:
+          type: number
+          format: float
+        coverage_limit:
+          type: number
+          format: float
+        deductible:
+          type: number
+          format: float
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        created_at:
+          type: string
+          format: date-time
+
+    # Claim Schemas
+    Claim:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        claim_number:
+          type: string
+        policy_id:
+          type: string
+          format: uuid
+        customer_id:
+          type: string
+          format: uuid
+        device_id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [damage, theft, loss, malfunction]
+        status:
+          type: string
+          enum: [submitted, under_review, approved, rejected, paid, closed]
+        claimed_amount:
+          type: number
+          format: float
+        approved_amount:
+          type: number
+          format: float
+        description:
+          type: string
+        incident_date:
+          type: string
+          format: date-time
+        submitted_at:
+          type: string
+          format: date-time
+        processed_at:
+          type: string
+          format: date-time
+
+    # Payment Schemas
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        policy_id:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          format: float
+        currency:
+          type: string
+          default: USD
+        status:
+          type: string
+          enum: [pending, processing, completed, failed, refunded]
+        payment_method:
+          type: string
+          enum: [card, bank_transfer, mobile_money, paypal]
+        reference:
+          type: string
+        processed_at:
+          type: string
+          format: date-time
+
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Too Many Requests
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalServerError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+paths:
+  # Health Check
+  /health:
+    get:
+      summary: Health check endpoint
+      description: Returns the health status of the API
+      tags: [System]
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: healthy
+                  timestamp:
+                    type: string
+                    format: date-time
+                  version:
+                    type: string
+                    example: "1.0.0"
+
+  # Authentication Endpoints
+  /auth/register:
+    post:
+      summary: User registration
+      description: Register a new user account
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+                - first_name
+                - last_name
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                first_name:
+                  type: string
+                last_name:
+                  type: string
+                phone_number:
+                  type: string
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                  access_token:
+                    type: string
+                  refresh_token:
+                    type: string
+                  expires_in:
+                    type: integer
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /auth/login:
+    post:
+      summary: User login
+      description: Authenticate user and return access tokens
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                  access_token:
+                    type: string
+                  refresh_token:
+                    type: string
+                  expires_in:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /auth/refresh:
+    post:
+      summary: Refresh access token
+      description: Refresh expired access token using refresh token
+      tags: [Authentication]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refresh_token
+              properties:
+                refresh_token:
+                  type: string
+      responses:
+        '200':
+          description: Token refreshed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+                  refresh_token:
+                    type: string
+                  expires_in:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/biometric-login:
+    post:
+      summary: Biometric login
+      description: Authenticate user using biometric data (mobile app)
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - device_fingerprint
+                - biometric_token
+              properties:
+                device_fingerprint:
+                  type: string
+                  description: Unique device fingerprint
+                biometric_token:
+                  type: string
+                  description: Biometric authentication token
+                device_id:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: Biometric login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                  access_token:
+                    type: string
+                  refresh_token:
+                    type: string
+                  device_registered:
+                    type: boolean
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # User Profile Endpoints
+  /profile:
+    get:
+      summary: Get user profile
+      description: Retrieve current user's profile information
+      tags: [Profile]
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    put:
+      summary: Update user profile
+      description: Update current user's profile information
+      tags: [Profile]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                first_name:
+                  type: string
+                last_name:
+                  type: string
+                phone_number:
+                  type: string
+                address:
+                  type: object
+                  properties:
+                    street:
+                      type: string
+                    city:
+                      type: string
+                    state:
+                      type: string
+                    postal_code:
+                      type: string
+                    country:
+                      type: string
+      responses:
+        '200':
+          description: Profile updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # Device Management Endpoints
+  /devices:
+    post:
+      summary: Register device
+      description: Register a new device for insurance
+      tags: [Devices]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - imei
+                - brand
+                - model
+              properties:
+                imei:
+                  type: string
+                  description: Device IMEI number
+                brand:
+                  type: string
+                model:
+                  type: string
+                serial_number:
+                  type: string
+                purchase_price:
+                  type: number
+                  format: float
+                purchase_date:
+                  type: string
+                  format: date
+                condition:
+                  type: string
+                  enum: [excellent, good, fair, poor]
+                photos:
+                  type: array
+                  items:
+                    type: string
+                    description: Photo URLs
+      responses:
+        '201':
+          description: Device registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    get:
+      summary: Get user devices
+      description: Retrieve all devices owned by the current user
+      tags: [Devices]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, stolen, lost, damaged, retired]
+      responses:
+        '200':
+          description: Devices retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  devices:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Device'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /devices/{id}:
+    get:
+      summary: Get device details
+      description: Retrieve detailed information about a specific device
+      tags: [Devices]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Device details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    put:
+      summary: Update device
+      description: Update device information
+      tags: [Devices]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                condition:
+                  type: string
+                  enum: [excellent, good, fair, poor, broken]
+                current_value:
+                  type: number
+                  format: float
+                photos:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Device updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    delete:
+      summary: Delete device
+      description: Remove a device from the system
+      tags: [Devices]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Device deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /devices/{id}/verify:
+    post:
+      summary: Verify device
+      description: Verify device authenticity and ownership
+      tags: [Devices]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                verification_method:
+                  type: string
+                  enum: [imei_check, serial_verification, photo_verification]
+                documents:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        enum: [receipt, warranty_card, photos]
+                      url:
+                        type: string
+      responses:
+        '200':
+          description: Device verification initiated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  verification_id:
+                    type: string
+                    format: uuid
+                  status:
+                    type: string
+                    enum: [pending, in_progress, completed, failed]
+                  estimated_completion:
+                    type: string
+                    format: date-time
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /devices/{id}/photo-upload:
+    post:
+      summary: Upload device photos
+      description: Upload photos of the device for verification and valuation
+      tags: [Devices]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                photos:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                    description: Device photos (max 10, each < 5MB)
+                photo_types:
+                  type: array
+                  items:
+                    type: string
+                    enum: [front, back, screen, damage, receipt, warranty]
+      responses:
+        '200':
+          description: Photos uploaded successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  uploaded_photos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        url:
+                          type: string
+                        type:
+                          type: string
+                        ai_analysis:
+                          type: object
+                          description: AI analysis results
+                  device_updated:
+                    type: boolean
+                  valuation_adjusted:
+                    type: boolean
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  # Policy Management Endpoints
+  /policies/quote:
+    post:
+      summary: Get policy quote
+      description: Generate insurance quote for a device
+      tags: [Policies]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - device_id
+                - coverage_type
+              properties:
+                device_id:
+                  type: string
+                  format: uuid
+                coverage_type:
+                  type: string
+                  enum: [basic, standard, premium, comprehensive]
+                coverage_period:
+                  type: string
+                  enum: [monthly, quarterly, annual]
+                  default: monthly
+                additional_coverages:
+                  type: array
+                  items:
+                    type: string
+                    enum: [theft, accidental_damage, liquid_damage, warranty_extension]
+                promo_code:
+                  type: string
+      responses:
+        '200':
+          description: Quote generated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  quote_id:
+                    type: string
+                    format: uuid
+                  device_id:
+                    type: string
+                    format: uuid
+                  coverage_details:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                      limits:
+                        type: object
+                      deductibles:
+                        type: object
+                  premium:
+                    type: object
+                    properties:
+                      monthly:
+                        type: number
+                        format: float
+                      quarterly:
+                        type: number
+                        format: float
+                      annual:
+                        type: number
+                        format: float
+                  discounts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type:
+                          type: string
+                        amount:
+                          type: number
+                          format: float
+                        description:
+                          type: string
+                  total_premium:
+                    type: number
+                    format: float
+                  valid_until:
+                    type: string
+                    format: date-time
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /policies:
+    post:
+      summary: Create policy
+      description: Purchase insurance policy based on quote
+      tags: [Policies]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - quote_id
+                - payment_method_id
+              properties:
+                quote_id:
+                  type: string
+                  format: uuid
+                payment_method_id:
+                  type: string
+                  format: uuid
+                auto_renewal:
+                  type: boolean
+                  default: true
+                start_date:
+                  type: string
+                  format: date
+      responses:
+        '201':
+          description: Policy created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Policy'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '402':
+          description: Payment Required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    get:
+      summary: Get user policies
+      description: Retrieve all policies for the current user
+      tags: [Policies]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, expired, cancelled, pending]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Policies retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  policies:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Policy'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /policies/{id}:
+    get:
+      summary: Get policy details
+      description: Retrieve detailed information about a specific policy
+      tags: [Policies]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Policy details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Policy'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      summary: Update policy
+      description: Update policy information (limited fields)
+      tags: [Policies]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                auto_renewal:
+                  type: boolean
+                payment_method_id:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: Policy updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Policy'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /policies/{id}/renew:
+    post:
+      summary: Renew policy
+      description: Renew an existing policy
+      tags: [Policies]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payment_method_id:
+                  type: string
+                  format: uuid
+                coverage_updates:
+                  type: object
+                  description: Optional coverage updates
+      responses:
+        '200':
+          description: Policy renewed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Policy'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '402':
+          description: Payment Required
+
+  # Claims Management Endpoints
+  /claims/quick-file:
+    post:
+      summary: Quick claim filing
+      description: File a claim quickly with photo evidence (mobile-optimized)
+      tags: [Claims]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - policy_id
+                - incident_type
+                - photos
+              properties:
+                policy_id:
+                  type: string
+                  format: uuid
+                  description: Policy ID for the claim
+                incident_type:
+                  type: string
+                  enum: [damage, theft, loss, malfunction]
+                description:
+                  type: string
+                  description: Brief description of the incident
+                incident_date:
+                  type: string
+                  format: date-time
+                location:
+                  type: object
+                  properties:
+                    latitude:
+                      type: number
+                      format: float
+                    longitude:
+                      type: number
+                      format: float
+                    address:
+                      type: string
+                photos:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                    description: Incident photos (max 5, each < 10MB)
+                contact_method:
+                  type: string
+                  enum: [phone, email, app]
+                  default: app
+      responses:
+        '201':
+          description: Claim filed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  claim:
+                    $ref: '#/components/schemas/Claim'
+                  estimated_processing_time:
+                    type: string
+                    description: Estimated processing time (e.g., "2-3 business days")
+                  next_steps:
+                    type: array
+                    items:
+                      type: string
+                  tracking_number:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /claims:
+    post:
+      summary: Create detailed claim
+      description: Create a comprehensive insurance claim
+      tags: [Claims]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - policy_id
+                - type
+                - description
+                - incident_date
+              properties:
+                policy_id:
+                  type: string
+                  format: uuid
+                type:
+                  type: string
+                  enum: [damage, theft, loss, malfunction]
+                description:
+                  type: string
+                incident_date:
+                  type: string
+                  format: date-time
+                claimed_amount:
+                  type: number
+                  format: float
+                documents:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        enum: [police_report, repair_estimate, photos, receipt]
+                      url:
+                        type: string
+      responses:
+        '201':
+          description: Claim created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Claim'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+    get:
+      summary: Get user claims
+      description: Retrieve all claims for the current user
+      tags: [Claims]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [submitted, under_review, approved, rejected, paid, closed]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Claims retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  claims:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Claim'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /claims/{id}:
+    get:
+      summary: Get claim details
+      description: Retrieve detailed information about a specific claim
+      tags: [Claims]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Claim details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Claim'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      summary: Update claim
+      description: Update claim information (allowed fields only)
+      tags: [Claims]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                description:
+                  type: string
+                documents:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                      url:
+                        type: string
+      responses:
+        '200':
+          description: Claim updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Claim'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # Payment Endpoints
+  /payments:
+    post:
+      summary: Process payment
+      description: Process a payment for policy premium or claim settlement
+      tags: [Payments]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - amount
+                - currency
+                - payment_method_id
+              properties:
+                amount:
+                  type: number
+                  format: float
+                currency:
+                  type: string
+                  default: USD
+                payment_method_id:
+                  type: string
+                  format: uuid
+                policy_id:
+                  type: string
+                  format: uuid
+                  description: For premium payments
+                claim_id:
+                  type: string
+                  format: uuid
+                  description: For claim settlements
+                description:
+                  type: string
+      responses:
+        '200':
+          description: Payment processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '402':
+          description: Payment Failed
+
+    get:
+      summary: Get user payments
+      description: Retrieve payment history for the current user
+      tags: [Payments]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, processing, completed, failed, refunded]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Payments retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  payments:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Payment'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # WebSocket Endpoints (Documentation)
+  /ws/notifications:
+    get:
+      summary: WebSocket - Real-time notifications
+      description: |
+        Establish WebSocket connection for real-time notifications.
+
+        **Supported Message Types:**
+        - `notification.new`: New notification received
+        - `claim.status_update`: Claim status changed
+        - `policy.expiring`: Policy expiring soon
+        - `payment.due`: Payment due reminder
+        - `device.alert`: Device-related alerts
+
+        **Message Format:**
+        ```json
+        {
+          "type": "notification.new",
+          "data": {
+            "id": "uuid",
+            "title": "Policy Expiring",
+            "message": "Your policy expires in 7 days",
+            "priority": "high"
+          },
+          "timestamp": "2024-01-01T12:00:00Z"
+        }
+        ```
+      tags: [WebSocket]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: JWT access token for authentication
+      responses:
+        '101':
+          description: WebSocket connection established
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # Dashboard Endpoints
+  /dashboard/widgets/overview:
+    get:
+      summary: Get dashboard overview widgets
+      description: Retrieve real-time dashboard overview data
+      tags: [Dashboard]
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Dashboard data retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total_policies:
+                    type: integer
+                  active_policies:
+                    type: integer
+                  total_claims:
+                    type: integer
+                  pending_claims:
+                    type: integer
+                  monthly_revenue:
+                    type: number
+                    format: float
+                  claims_ratio:
+                    type: number
+                    format: float
+                    description: Claims to premium ratio
+                  customer_satisfaction:
+                    type: number
+                    format: float
+                    minimum: 0
+                    maximum: 5
+                  last_updated:
+                    type: string
+                    format: date-time
+
+  /dashboard/widgets/claims-trends:
+    get:
+      summary: Get claims trends data
+      description: Retrieve claims trends for dashboard visualization
+      tags: [Dashboard]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d, 1y]
+            default: 30d
+      responses:
+        '200':
+          description: Claims trends data retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  period:
+                    type: string
+                  data_points:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        date:
+                          type: string
+                          format: date
+                        total_claims:
+                          type: integer
+                        approved_claims:
+                          type: integer
+                        average_amount:
+                          type: number
+                          format: float
+                        claims_by_type:
+                          type: object
+                          properties:
+                            damage:
+                              type: integer
+                            theft:
+                              type: integer
+                            loss:
+                              type: integer
+                            malfunction:
+                              type: integer
+
+  # Admin Endpoints
+  /admin/policies/active:
+    get:
+      summary: Get all active policies (Admin)
+      description: Retrieve all active policies across all users (Admin only)
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: search
+          in: query
+          schema:
+            type: string
+            description: Search by policy number, customer name, or email
+      responses:
+        '200':
+          description: Active policies retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  policies:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Policy'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/claims/pending:
+    get:
+      summary: Get all pending claims (Admin)
+      description: Retrieve all pending claims requiring review (Admin only)
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: priority
+          in: query
+          schema:
+            type: string
+            enum: [low, medium, high, urgent]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        '200':
+          description: Pending claims retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  claims:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Claim'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/bulk/policies:
+    post:
+      summary: Bulk policy operations (Admin)
+      description: Perform bulk operations on multiple policies (Admin only)
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - operation
+                - policy_ids
+              properties:
+                operation:
+                  type: string
+                  enum: [activate, suspend, cancel, update_premium]
+                policy_ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                parameters:
+                  type: object
+                  description: Operation-specific parameters
+      responses:
+        '200':
+          description: Bulk operation completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  operation_id:
+                    type: string
+                    format: uuid
+                  total_processed:
+                    type: integer
+                  successful:
+                    type: integer
+                  failed:
+                    type: integer
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        policy_id:
+                          type: string
+                          format: uuid
+                        status:
+                          type: string
+                          enum: [success, failed]
+                        error:
+                          type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # System Health Endpoints
+  /health/database:
+    get:
+      summary: Database health check
+      description: Check database connectivity and performance
+      tags: [System]
+      responses:
+        '200':
+          description: Database is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [healthy, degraded, unhealthy]
+                  response_time_ms:
+                    type: number
+                    format: float
+                  connections_active:
+                    type: integer
+                  connections_idle:
+                    type: integer
+                  last_check:
+                    type: string
+                    format: date-time
+
+  /health/cache:
+    get:
+      summary: Cache health check
+      description: Check Redis cache connectivity and performance
+      tags: [System]
+      responses:
+        '200':
+          description: Cache is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [healthy, degraded, unhealthy]
+                  response_time_ms:
+                    type: number
+                    format: float
+                  memory_used_mb:
+                    type: number
+                    format: float
+                  memory_available_mb:
+                    type: number
+                    format: float
+                  connected_clients:
+                    type: integer
+                  last_check:
+                    type: string
+                    format: date-time
+
+  # Rate Limiting Status
+  /rate-limit/status:
+    get:
+      summary: Get rate limiting status
+      description: Check current rate limiting status for the authenticated user
+      tags: [System]
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Rate limiting status retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user_id:
+                    type: string
+                    format: uuid
+                  current_requests:
+                    type: integer
+                  limit:
+                      type: integer
+                  remaining:
+                    type: integer
+                  reset_time:
+                    type: string
+                    format: date-time
+                  window_seconds:
+                    type: integer
+
+tags:
+  - name: Authentication
+    description: User authentication and authorization
+  - name: Profile
+    description: User profile management
+  - name: Devices
+    description: Device registration and management
+  - name: Policies
+    description: Insurance policy management
+  - name: Claims
+    description: Insurance claims processing
+  - name: Payments
+    description: Payment processing and management
+  - name: Dashboard
+    description: Dashboard and analytics
+  - name: Admin
+    description: Administrative operations
+  - name: System
+    description: System health and monitoring
+  - name: WebSocket
+    description: Real-time WebSocket connections

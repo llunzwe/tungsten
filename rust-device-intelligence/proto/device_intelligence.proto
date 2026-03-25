@@ -1,0 +1,268 @@
+syntax = "proto3";
+
+package device_intelligence;
+option go_package = "github.com/smartsure/rust-device-intelligence/proto";
+
+import "google/protobuf/timestamp.proto";
+
+// IMEI Validation Service
+service ImeiValidationService {
+  rpc ValidateImei(ValidateImeiRequest) returns (ValidateImeiResponse);
+  rpc BatchValidateImei(BatchValidateImeiRequest) returns (BatchValidateImeiResponse);
+  rpc GetImeiHistory(GetImeiHistoryRequest) returns (GetImeiHistoryResponse);
+}
+
+// Fraud Detection Service
+service FraudDetectionService {
+  rpc CalculateFraudScore(CalculateFraudScoreRequest) returns (CalculateFraudScoreResponse);
+  rpc AnalyzeClaimFraud(AnalyzeClaimFraudRequest) returns (AnalyzeClaimFraudResponse);
+  rpc GetFraudAnalytics(GetFraudAnalyticsRequest) returns (GetFraudAnalyticsResponse);
+}
+
+// Device Intelligence Service
+service DeviceIntelligenceService {
+  rpc AnalyzeDevice(AnalyzeDeviceRequest) returns (AnalyzeDeviceResponse);
+  rpc GetDeviceRiskProfile(GetDeviceRiskProfileRequest) returns (GetDeviceRiskProfileResponse);
+  rpc UpdateDeviceIntelligence(UpdateDeviceIntelligenceRequest) returns (UpdateDeviceIntelligenceResponse);
+}
+
+// Health Check Service
+service HealthService {
+  rpc Check(HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+// Common Messages
+message DeviceInfo {
+  string imei = 1;
+  string tac = 2;
+  string manufacturer = 3;
+  string model = 4;
+  string brand = 5;
+  string device_type = 6;
+  google.protobuf.Timestamp manufacturing_date = 7;
+  map<string, string> specifications = 8;
+}
+
+message RiskFactors {
+  double overall_score = 1;
+  map<string, double> factor_scores = 2;
+  repeated string risk_indicators = 3;
+  string risk_level = 4; // LOW, MEDIUM, HIGH, CRITICAL
+  google.protobuf.Timestamp assessed_at = 5;
+}
+
+// IMEI Validation Messages
+message ValidateImeiRequest {
+  string imei = 1;
+  string context = 2; // POLICY_CREATION, CLAIM_PROCESSING, etc.
+  map<string, string> metadata = 3;
+}
+
+message ValidateImeiResponse {
+  bool is_valid = 1;
+  DeviceInfo device_info = 2;
+  RiskFactors risk_assessment = 3;
+  string validation_status = 4;
+  repeated string warnings = 5;
+  repeated string errors = 6;
+}
+
+message BatchValidateImeiRequest {
+  repeated ValidateImeiRequest requests = 1;
+}
+
+message BatchValidateImeiResponse {
+  repeated ValidateImeiResponse responses = 1;
+  int32 total_processed = 2;
+  int32 total_valid = 3;
+  int32 total_invalid = 4;
+}
+
+message GetImeiHistoryRequest {
+  string imei = 1;
+  google.protobuf.Timestamp start_date = 2;
+  google.protobuf.Timestamp end_date = 3;
+}
+
+message GetImeiHistoryResponse {
+  string imei = 1;
+  repeated ImeiHistoryEntry history = 2;
+}
+
+message ImeiHistoryEntry {
+  string event_type = 1;
+  google.protobuf.Timestamp timestamp = 2;
+  string description = 3;
+  map<string, string> metadata = 4;
+}
+
+// Fraud Detection Messages
+message CalculateFraudScoreRequest {
+  string device_id = 1;
+  string customer_id = 2;
+  string policy_id = 3;
+  double claim_amount = 4;
+  string claim_type = 5;
+  map<string, string> claim_data = 6;
+  map<string, string> customer_history = 7;
+  map<string, string> device_history = 8;
+}
+
+message CalculateFraudScoreResponse {
+  double fraud_score = 1; // 0.0 to 1.0
+  string risk_level = 2;
+  map<string, double> factor_contributions = 3;
+  repeated string risk_indicators = 4;
+  string recommendation = 5;
+  map<string, string> explanation = 6;
+  google.protobuf.Timestamp calculated_at = 7;
+}
+
+message AnalyzeClaimFraudRequest {
+  string claim_id = 1;
+  string policy_id = 2;
+  string customer_id = 3;
+  string device_id = 4;
+  double claim_amount = 5;
+  string incident_description = 6;
+  repeated string evidence_urls = 7;
+  map<string, string> additional_data = 8;
+}
+
+message AnalyzeClaimFraudResponse {
+  double fraud_probability = 1;
+  string fraud_classification = 2;
+  map<string, double> anomaly_scores = 3;
+  repeated FraudIndicator indicators = 4;
+  string investigation_recommendation = 5;
+  map<string, string> analysis_details = 6;
+}
+
+message FraudIndicator {
+  string indicator_type = 1;
+  string severity = 2;
+  string description = 3;
+  double confidence_score = 4;
+  map<string, string> metadata = 5;
+}
+
+message GetFraudAnalyticsRequest {
+  google.protobuf.Timestamp start_date = 1;
+  google.protobuf.Timestamp end_date = 2;
+  string customer_id = 3;
+  string device_id = 4;
+  string filter_criteria = 5;
+}
+
+message GetFraudAnalyticsResponse {
+  FraudAnalyticsSummary summary = 1;
+  repeated FraudTrend trends = 2;
+  repeated FraudPattern patterns = 3;
+  map<string, double> risk_distribution = 4;
+}
+
+message FraudAnalyticsSummary {
+  int32 total_claims_analyzed = 1;
+  int32 fraudulent_claims_detected = 2;
+  double average_fraud_score = 3;
+  double prevention_effectiveness = 4;
+  google.protobuf.Timestamp generated_at = 5;
+}
+
+message FraudTrend {
+  string period = 1;
+  double average_score = 2;
+  int32 high_risk_claims = 3;
+  string trend_direction = 4;
+}
+
+message FraudPattern {
+  string pattern_type = 1;
+  string description = 2;
+  double frequency = 3;
+  string severity = 4;
+  repeated string affected_customers = 5;
+}
+
+// Device Intelligence Messages
+message AnalyzeDeviceRequest {
+  string device_id = 1;
+  string imei = 2;
+  string customer_id = 3;
+  map<string, string> device_data = 4;
+  map<string, string> usage_patterns = 5;
+  repeated string recent_claims = 6;
+}
+
+message AnalyzeDeviceResponse {
+  DeviceInfo device_info = 1;
+  RiskFactors risk_profile = 2;
+  DeviceHealthMetrics health_metrics = 3;
+  map<string, string> intelligence_insights = 4;
+  repeated Recommendation recommendations = 5;
+}
+
+message DeviceHealthMetrics {
+  double overall_health_score = 1;
+  map<string, double> component_scores = 2;
+  repeated string issues_detected = 3;
+  google.protobuf.Timestamp last_assessed = 4;
+  string health_status = 5;
+}
+
+message Recommendation {
+  string recommendation_type = 1;
+  string description = 2;
+  string priority = 3;
+  double confidence_score = 4;
+  map<string, string> action_items = 5;
+}
+
+message GetDeviceRiskProfileRequest {
+  string device_id = 1;
+  string imei = 2;
+  bool include_historical_data = 3;
+  google.protobuf.Timestamp assessment_date = 4;
+}
+
+message GetDeviceRiskProfileResponse {
+  string device_id = 1;
+  RiskFactors current_risk = 2;
+  repeated RiskFactors historical_risk = 3;
+  RiskTrend risk_trend = 4;
+  map<string, string> risk_factors = 5;
+}
+
+message RiskTrend {
+  string trend_direction = 1;
+  double trend_magnitude = 2;
+  google.protobuf.Timestamp trend_start_date = 3;
+  string confidence_level = 4;
+}
+
+message UpdateDeviceIntelligenceRequest {
+  string device_id = 1;
+  string imei = 2;
+  string update_type = 3;
+  map<string, string> intelligence_data = 4;
+  google.protobuf.Timestamp timestamp = 5;
+}
+
+message UpdateDeviceIntelligenceResponse {
+  bool success = 1;
+  string message = 2;
+  google.protobuf.Timestamp updated_at = 3;
+  int32 records_processed = 4;
+}
+
+// Health Check Messages
+message HealthCheckRequest {
+  string service = 1;
+}
+
+message HealthCheckResponse {
+  string status = 1; // SERVING, NOT_SERVING, UNKNOWN
+  string message = 2;
+  google.protobuf.Timestamp timestamp = 3;
+  map<string, string> details = 4;
+}

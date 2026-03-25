@@ -1,0 +1,123 @@
+# SmartSure Git Ignore File
+
+# Compiled binaries
+*.exe
+*.dll
+*.so
+*.dylib
+smartsure
+smartsure-backend
+smartsure-core
+smartsure-test
+smartsure-prod
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Go vendor directory
+vendor/
+
+# Go build cache
+.cache/
+
+# IDE specific files
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env.local
+.env.production
+.env.staging
+*.env.*
+
+# Log files
+*.log
+logs/
+server.log
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Build directories
+bin/
+build/
+dist/
+out/
+
+# Documentation files (LOCKED - DO NOT GENERATE)
+*.md
+!README.md
+!LICENSE.md
+docs/*.md
+
+# Analysis and report files
+CORE_FEATURES_ANALYSIS.md
+FEATURE_DECISION_MATRIX.md
+IMMEDIATE_ACTION_PLAN.md
+DEBUG_AND_RUN_SERVERS.md
+DEPLOYMENT_GUIDE.md
+OFFLINE_COMPILATION.md
+PROFESSIONAL_ARCHITECTURE_GUIDE.md
+QUICK_START.md
+
+# Configuration backups
+*.backup
+*.bak
+
+# Docker
+*.dockerignore
+docker-compose.override.yml
+
+# Kubernetes
+*.kubeconfig
+
+# Certificates
+*.pem
+*.key
+*.crt
+*.cer
+
+# Archives
+*.tar
+*.tar.gz
+*.zip
+*.rar
+*.7z
+
+# Go workspace files
+go.work
+go.work.sum
+
+# Coverage reports
+coverage.html
+coverage.xml
+coverage.txt
+
+# Profiling data
+*.prof
+*.pprof
+
+# Binary downloads
+go*.tar.gz

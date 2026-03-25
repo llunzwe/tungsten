@@ -1,0 +1,89 @@
+# Default configuration for SmartSure Device Intelligence Engine
+# Copy this file and customize for your environment
+
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+max_connections = 1000
+timeout_seconds = 30
+
+[services.imei_validation]
+enabled = true
+cache_ttl_seconds = 3600
+max_concurrent_requests = 100
+timeout_seconds = 10
+
+[services.fraud_detection]
+enabled = true
+cache_ttl_seconds = 1800
+max_concurrent_requests = 50
+timeout_seconds = 15
+
+[services.device_intelligence]
+enabled = true
+cache_ttl_seconds = 7200
+max_concurrent_requests = 25
+timeout_seconds = 20
+
+[external.gsma_api]
+enabled = false
+base_url = "https://api.gsma.com"
+api_key = "your_api_key_here"
+timeout_seconds = 10
+cache_ttl_seconds = 86400
+
+[external.ml_service]
+enabled = false
+endpoint = "http://localhost:8000"
+api_key = "your_ml_api_key_here"
+timeout_seconds = 15
+model_version = "v1.0"
+
+[external.cache_redis]
+enabled = false
+url = "redis://localhost:6379"
+pool_size = 10
+connection_timeout_seconds = 5
+
+[database]
+enabled = true
+host = "localhost"
+port = 5432
+user = "root"
+password = "password"
+name = "smartInsure"
+ssl_mode = "disable"
+max_connections = 10
+connection_timeout_seconds = 30
+
+[observability.metrics]
+enabled = true
+prometheus_port = 9090
+collect_interval_seconds = 15
+
+[observability.tracing]
+enabled = false
+jaeger_endpoint = "http://localhost:14268/api/traces"
+service_name = "device-intelligence"
+sampling_ratio = 0.1
+
+[observability.health_check]
+enabled = true
+interval_seconds = 30
+timeout_seconds = 5
+
+[security.tls]
+enabled = false
+cert_path = "/path/to/cert.pem"
+key_path = "/path/to/key.pem"
+
+[security.rate_limiting]
+enabled = true
+requests_per_minute = 1000
+burst_limit = 100
+
+[security.authentication]
+enabled = false
+jwt_secret = "your_jwt_secret_here"
+token_expiry_hours = 24

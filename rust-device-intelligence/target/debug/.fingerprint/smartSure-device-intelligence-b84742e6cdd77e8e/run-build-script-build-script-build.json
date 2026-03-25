@@ -1,0 +1,1 @@
+{"rustc":16285725380928457773,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[17715885548329450297,"build_script_build",false,8838165007848501920]],"local":[{"RerunIfChanged":{"output":"debug/build/smartSure-device-intelligence-b84742e6cdd77e8e/output","paths":["proto/device_intelligence.proto","proto"]}}],"rustflags":[],"config":0,"compile_kind":0}

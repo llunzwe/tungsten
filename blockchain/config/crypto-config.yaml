@@ -1,0 +1,17 @@
+# Crypto config for SmartSure Insurance Network
+# This file defines the cryptographic material for the network
+
+OrdererOrgs:
+  - Name: InsurerOrderer
+    Domain: insurer.example.com
+    Specs:
+      - Hostname: orderer
+
+PeerOrgs:
+  - Name: Insurer
+    Domain: insurer.example.com
+    EnableNodeOUs: true
+    Template:
+      Count: 1
+    Users:
+      Count: 1

@@ -1,0 +1,14 @@
+/home/insight/Documents/smartSure/rust-device-intelligence/target/release/deps/serde-e7d1ba0af4a27ddd.d: /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs /home/insight/Documents/smartSure/rust-device-intelligence/target/release/build/serde-71b0997c592e2f92/out/private.rs
+
+/home/insight/Documents/smartSure/rust-device-intelligence/target/release/deps/libserde-e7d1ba0af4a27ddd.rlib: /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs /home/insight/Documents/smartSure/rust-device-intelligence/target/release/build/serde-71b0997c592e2f92/out/private.rs
+
+/home/insight/Documents/smartSure/rust-device-intelligence/target/release/deps/libserde-e7d1ba0af4a27ddd.rmeta: /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs /home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs /home/insight/Documents/smartSure/rust-device-intelligence/target/release/build/serde-71b0997c592e2f92/out/private.rs
+
+/home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs:
+/home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs:
+/home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs:
+/home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs:
+/home/insight/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs:
+/home/insight/Documents/smartSure/rust-device-intelligence/target/release/build/serde-71b0997c592e2f92/out/private.rs:
+
+# env-dep:OUT_DIR=/home/insight/Documents/smartSure/rust-device-intelligence/target/release/build/serde-71b0997c592e2f92/out

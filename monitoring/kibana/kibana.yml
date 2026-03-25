@@ -1,0 +1,28 @@
+# Kibana configuration for SmartSure Insurance Platform
+
+server.name: kibana
+server.host: "0.0.0.0"
+server.port: 5601
+
+elasticsearch.hosts: ["http://elasticsearch:9200"]
+
+# Security settings (for development)
+xpack.security.enabled: false
+xpack.monitoring.enabled: false
+xpack.graph.enabled: false
+xpack.ml.enabled: false
+
+# Logging
+logging:
+  json: false
+  dest: stdout
+  level: info
+
+# Default index pattern
+kibana.index: ".kibana"
+
+# Default route
+server.defaultRoute: "/app/kibana#/dashboard/smartsure-overview"
+
+# Timezone
+dateFormat:tz: "UTC"

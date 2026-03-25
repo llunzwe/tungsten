@@ -1,0 +1,121 @@
+# Prometheus alerting rules for SmartSure Insurance Platform
+
+groups:
+  - name: smartsure_alerts
+    rules:
+      # API Service alerts
+      - alert: SmartSureAPIHighErrorRate
+        expr: rate(http_requests_total{job="smartsure-api", status=~"5.."}[5m]) / rate(http_requests_total{job="smartsure-api"}[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate on SmartSure API"
+          description: "SmartSure API error rate is {{ $value }}% (5xx responses)"
+
+      - alert: SmartSureAPIHighLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="smartsure-api"}[5m])) > 2.0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High latency on SmartSure API"
+          description: "SmartSure API 95th percentile latency is {{ $value }}s"
+
+      # Device Intelligence alerts
+      - alert: DeviceIntelligenceServiceDown
+        expr: up{job="rust-device-intelligence"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Device Intelligence Engine is down"
+          description: "Rust Device Intelligence service has been down for more than 2 minutes"
+
+      # Blockchain alerts
+      - alert: HyperledgerFabricDown
+        expr: up{job="hyperledger-fabric"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Hyperledger Fabric network is down"
+          description: "Blockchain network has been unavailable for more than 5 minutes"
+
+      # Database alerts
+      - alert: PostgreSQLDown
+        expr: up{job="postgresql"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL database is down"
+          description: "Primary database is unavailable"
+
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis cache is down"
+          description: "Redis caching layer is unavailable"
+
+      # Business metrics alerts
+      - alert: HighClaimSubmissionRate
+        expr: rate(insurance_claims_total[10m]) > 10
+        for: 5m
+        labels:
+          severity: info
+        annotations:
+          summary: "High claim submission rate detected"
+          description: "Claim submission rate is {{ $value }} claims per minute"
+
+      - alert: PolicyExpiryApproaching
+        expr: insurance_policies_expiring_soon > 100
+        for: 1h
+        labels:
+          severity: info
+        annotations:
+          summary: "Large number of policies expiring soon"
+          description: "{{ $value }} policies will expire within 30 days"
+
+  - name: system_alerts
+    rules:
+      # System resource alerts
+      - alert: HighCPUUsage
+        expr: rate(cpu_usage_percent[5m]) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is {{ $value }}%"
+
+      - alert: HighMemoryUsage
+        expr: memory_usage_percent > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is {{ $value }}%"
+
+      - alert: LowDiskSpace
+        expr: disk_free_percent < 10
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Low disk space"
+          description: "Disk space is {{ $value }}% free"
+
+      # Network alerts
+      - alert: HighNetworkLatency
+        expr: network_latency_seconds > 1.0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High network latency detected"
+          description: "Network latency is {{ $value }} seconds"
