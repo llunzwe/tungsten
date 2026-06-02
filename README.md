@@ -22,14 +22,7 @@ SmartSure is designed with a **modular, configurable architecture** that can ope
 # Fallback: Graceful degradation to local processing
 ```
 
-### 3. Core + Blockchain
-```bash
-# Regulatory compliance focus
-# Features: Immutable audit trails, multi-party trust
-# Fallback: Local audit logging when blockchain unavailable
-```
-
-### 4. Full Enterprise System
+### 3. Full Enterprise System
 ```bash
 # Complete platform with all features
 # Features: AI, blockchain, advanced analytics, comprehensive monitoring
@@ -44,7 +37,6 @@ SmartSure is designed with a **modular, configurable architecture** that can ope
 | **Database** | PostgreSQL | Transactional data storage |
 | **Cache** | Redis | Session management, caching |
 | **AI/ML Engine** | Rust (Axum) | High-performance computing |
-| **Blockchain** | Hyperledger Fabric | Immutable audit trails |
 | **Monitoring** | Prometheus + Grafana | Metrics and visualization |
 | **Logging** | ELK Stack | Centralized log management |
 | **Tracing** | Jaeger | Distributed tracing |
@@ -110,17 +102,7 @@ cargo build --release
 # Set features.device_intelligence.enabled = true in config.yaml
 ```
 
-### 3. Add Blockchain (Optional)
-
-```bash
-# Setup Hyperledger Fabric network
-# (See DEPLOYMENT_GUIDE.md for detailed instructions)
-
-# Enable in configuration
-# Set features.blockchain.enabled = true in config.yaml
-```
-
-### 4. Add Monitoring (Optional)
+### 3. Add Monitoring (Optional)
 
 ```bash
 # Start monitoring stack
@@ -176,7 +158,6 @@ go run scripts/test/run_device_intelligence_integration_test.sh
 |----------------|--------------|----------------|-----------|--------|
 | Core Only | 1,200 | 150ms | 45% | 512MB |
 | Core + AI | 950 | 220ms | 65% | 1.2GB |
-| Core + Blockchain | 850 | 350ms | 55% | 756MB |
 | Full System | 700 | 450ms | 75% | 1.8GB |
 
 ## 🔒 Security Features
@@ -185,7 +166,6 @@ go run scripts/test/run_device_intelligence_integration_test.sh
 - **Role-Based Access Control**: Granular permissions
 - **Input Validation**: Comprehensive sanitization
 - **Audit Logging**: Complete activity tracking
-- **Blockchain Immutability**: Tamper-proof records
 - **Encryption**: Data at rest and in transit
 
 ## 📊 Monitoring & Observability
@@ -202,7 +182,6 @@ go run scripts/test/run_device_intelligence_integration_test.sh
 - API response times and error rates
 - Database query performance
 - Device intelligence processing times
-- Blockchain transaction success rates
 - System resource utilization
 
 ## 🏢 Enterprise Features
@@ -258,7 +237,6 @@ For support and questions:
 ### Phase 1 (Current): Core Implementation ✅
 - Basic insurance operations
 - Device intelligence engine
-- Blockchain integration
 - Graceful fallback systems
 
 ### Phase 2 (Next): Advanced Features

@@ -1,6 +1,7 @@
 package models
 
 import (
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
@@ -100,7 +101,7 @@ type Subscription struct {
 
 	// Relationships
 	User           *User            `gorm:"foreignKey:UserID" json:"user,omitempty"`
-	Policy         *Policy         `gorm:"foreignKey:PolicyID" json:"policy,omitempty"`
+	Policy         *Policy          `gorm:"foreignKey:PolicyID" json:"policy,omitempty"`
 	PaymentMethod  *PaymentMethod   `gorm:"foreignKey:PaymentMethodID" json:"payment_method,omitempty"`
 	BillingHistory []BillingHistory `gorm:"foreignKey:SubscriptionID" json:"billing_history,omitempty"`
 }
@@ -185,9 +186,9 @@ type Commission struct {
 	DeletedAt        gorm.DeletedAt `gorm:"index" json:"-"`
 
 	// Relationships
-	Agent   *User          `gorm:"foreignKey:AgentID" json:"agent,omitempty"`
-	Policy  *Policy `gorm:"foreignKey:PolicyID" json:"policy,omitempty"`
-	Payment *Payment       `gorm:"foreignKey:PaymentID" json:"payment,omitempty"`
+	Agent   *User    `gorm:"foreignKey:AgentID" json:"agent,omitempty"`
+	Policy  *Policy  `gorm:"foreignKey:PolicyID" json:"policy,omitempty"`
+	Payment *Payment `gorm:"foreignKey:PaymentID" json:"payment,omitempty"`
 }
 
 // PromoCode represents promotional codes for discounts
@@ -274,8 +275,9 @@ func (p *PromoCode) BeforeCreate(tx *gorm.DB) error {
 
 // Validate performs validation on the payment
 func (p *Payment) Validate() error {
+	var ErrInvalidAmount = errors.New("payment amount must be positive")
 	if p.Amount <= 0 {
-		return gorm.ErrInvalidData
+		return ErrInvalidAmount
 	}
 	if p.Type == "" {
 		return gorm.ErrInvalidData
@@ -302,7 +304,7 @@ func (p *Payment) GenerateReference() string {
 
 // CalculateNetAmount calculates the net amount after fees and taxes
 func (p *Payment) CalculateNetAmount() float64 {
-	return p.Amount - p.Fee - p.Tax + p.RefundedAmount
+	return p.Amount - p.Fee - p.Tax
 }
 
 // CanRefund checks if the payment can be refunded
@@ -355,7 +357,13 @@ func (pm *PaymentMethod) MaskCardNumber() string {
 
 // IsActive checks if subscription is currently active
 func (s *Subscription) IsActive() bool {
-	return s.Status == "active" && s.NextBillingDate.After(time.Now())
+	if s.Status != "active" {
+		return false
+	}
+	if s.GracePeriodEndDate != nil {
+		return time.Now().Before(*s.GracePeriodEndDate)
+	}
+	return true
 }
 
 // ShouldRenew checks if subscription should be renewed

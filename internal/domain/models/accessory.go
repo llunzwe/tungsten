@@ -113,7 +113,11 @@ func (a *Accessory) Validate() error {
 
 // Identification Methods
 func (a *Accessory) GenerateSKU() string {
-	prefix := strings.ToUpper(a.AccessoryBasicInfo.Type[:3])
+	typeRune := []rune(a.AccessoryBasicInfo.Type)
+	if len(typeRune) < 3 {
+		typeRune = append(typeRune, '_', '_', '_')
+	}
+	prefix := strings.ToUpper(string(typeRune[:3]))
 	brand := strings.ToUpper(a.AccessoryBasicInfo.Brand[:3])
 	timestamp := time.Now().Unix()
 	return fmt.Sprintf("ACC-%s-%s-%d", prefix, brand, timestamp%100000)

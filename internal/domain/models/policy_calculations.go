@@ -204,11 +204,11 @@ func (pc *PolicyCalculator) CalculateTotalLoadings() policy.Money {
 	basePremium := pol.PolicyPricing.BasePremium.Amount
 
 	// High risk loading
-	if pol.PolicyRiskAssessment.RiskScore > 70 {
-		riskLoading := basePremium * 0.15 // 15% high risk loading
+	if pol.PolicyRiskAssessment.RiskScore > 85 {
+		riskLoading := basePremium * 0.25
 		total += riskLoading
-	} else if pol.PolicyRiskAssessment.RiskScore > 85 {
-		riskLoading := basePremium * 0.25 // 25% very high risk loading
+	} else if pol.PolicyRiskAssessment.RiskScore > 70 {
+		riskLoading := basePremium * 0.15
 		total += riskLoading
 	}
 
@@ -727,11 +727,6 @@ func (pc *PolicyCalculator) calculateLoyaltyDiscount(basePremium float64) float6
 		Count(&policyCount)
 
 	discount := 0.0
-	if policyCount >= 3 {
-		discount = basePremium * 0.10 // 10% for 3+ policies
-	} else if policyCount >= 2 {
-		discount = basePremium * 0.05 // 5% for 2 policies
-	}
 
 	// Additional discount for long-term customers
 	// Simplified implementation - in production this would query customer join date
@@ -740,6 +735,8 @@ func (pc *PolicyCalculator) calculateLoyaltyDiscount(basePremium float64) float6
 		discount += basePremium * 0.15 // 15%
 	} else if policyCount >= 3 {
 		discount += basePremium * 0.10 // 10%
+	} else if policyCount >= 2 {
+		discount = basePremium * 0.05 // 5% for 2 policies
 	}
 
 	return discount

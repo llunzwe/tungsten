@@ -42,10 +42,10 @@ func main() {
 	// Health check endpoint
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{
-			"status":      "healthy",
-			"service":     "SmartSure Demo Server",
-			"version":     "1.0.0",
-			"timestamp":   time.Now().Unix(),
+			"status":    "healthy",
+			"service":   "SmartSure Demo Server",
+			"version":   "1.0.0",
+			"timestamp": time.Now().Unix(),
 			"features": []string{
 				"Hexagonal Architecture",
 				"Domain-Driven Design",
@@ -62,8 +62,8 @@ func main() {
 	// API info endpoint
 	router.GET("/api/v1/info", func(c *gin.Context) {
 		c.JSON(200, gin.H{
-			"message": "SmartSure Enterprise Insurance Platform API",
-			"version": "1.0.0",
+			"message":      "SmartSure Enterprise Insurance Platform API",
+			"version":      "1.0.0",
 			"architecture": "Hexagonal",
 			"patterns": []string{
 				"Domain-Driven Design",
@@ -128,19 +128,19 @@ func main() {
 			"system": "SmartSure Insurance Platform",
 			"status": "operational",
 			"services": gin.H{
-				"authentication": "ready",
-				"authorization": "ready",
-				"device_insurance": "ready",
-				"claims_processing": "ready",
-				"policy_management": "ready",
-				"document_management": "ready",
-				"compliance_security": "ready",
-				"reporting_analytics": "ready",
-				"customer_engagement": "ready",
+				"authentication":           "ready",
+				"authorization":            "ready",
+				"device_insurance":         "ready",
+				"claims_processing":        "ready",
+				"policy_management":        "ready",
+				"document_management":      "ready",
+				"compliance_security":      "ready",
+				"reporting_analytics":      "ready",
+				"customer_engagement":      "ready",
 				"white_label_partnerships": "ready",
 			},
-			"database": "configured",
-			"cache": "configured",
+			"database":   "configured",
+			"cache":      "configured",
 			"monitoring": "enabled",
 		})
 	})
@@ -148,7 +148,7 @@ func main() {
 	// Start server
 	port := os.Getenv("PORT")
 	if port == "" {
-		port = "8080"
+		port = "8081"
 	}
 
 	server := &http.Server{
